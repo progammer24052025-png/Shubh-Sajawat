@@ -69,7 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     slogan: BRAND.tagline,
     url: SITE_URL,
     image: `${SITE_URL}/logo.jpg`,
-    logo: `${SITE_URL}/logo.jpg`,
+    logo: `${SITE_URL}/icons/icon-512.png`,
     telephone: settings.phone.replace(/\s/g, ""),
     priceRange: "₹",
     address: {
