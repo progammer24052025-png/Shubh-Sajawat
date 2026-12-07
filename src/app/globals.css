@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@source not "../../_reference";
+
+@theme {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-script: var(--font-script-face), cursive;
+
+  /* Brand palette — taken from the Shubh Sajawat logo */
+  --color-maroon-50: #fbf1f2;
+  --color-maroon-100: #f5dde0;
+  --color-maroon-200: #e9b5bb;
+  --color-maroon-300: #d4808a;
+  --color-maroon-500: #a3263a;
+  --color-maroon-600: #8a1c2f;
+  --color-maroon-700: #721628;
+  --color-maroon-800: #5a1221;
+  --color-maroon-900: #3d0c17;
+
+  --color-saffron-50: #fff6ec;
+  --color-saffron-100: #ffe8cc;
+  --color-saffron-300: #ffb766;
+  --color-saffron-400: #ff9a2e;
+  --color-saffron-500: #f57c00;
+  --color-saffron-600: #d96400;
+
+  --color-gold-50: #fdf8ea;
+  --color-gold-100: #f8edc8;
+  --color-gold-300: #e8c766;
+  --color-gold-400: #dcb03f;
+  --color-gold-500: #c8961e;
+  --color-gold-600: #a67a14;
+
+  --color-magenta-50: #fdeef6;
+  --color-magenta-100: #fad5e8;
+  --color-magenta-400: #e2509b;
+  --color-magenta-500: #d12a82;
+  --color-magenta-600: #b01d6c;
+
+  --color-teal-50: #eaf8f7;
+  --color-teal-100: #c9eeeb;
+  --color-teal-400: #2fb3a8;
+  --color-teal-500: #13968c;
+  --color-teal-600: #0e7a72;
+
+  --color-rose-50: #fff1f2;
+  --color-rose-100: #ffe1e4;
+  --color-rose-400: #f2667a;
+  --color-rose-500: #e5455c;
+
+  --color-cream-50: #fffbf4;
+  --color-cream-100: #fdf4e4;
+  --color-cream-200: #f8e8cc;
+
+  --color-ink: #2a1a1d;
+  --color-ink-soft: #5e4b4f;
+
+  --animate-rise: rise 0.35s ease-out both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-flicker: flicker 2.4s ease-in-out infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    45% { opacity: 0.85; transform: scale(0.96); }
+    60% { opacity: 1; transform: scale(1.03); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-cream-50);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-saffron-500);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Toran-style scalloped border, used along the top of the site and section dividers */
+  .toran {
+    height: 14px;
+    background:
+      radial-gradient(circle at 10px -2px, var(--color-maroon-600) 9px, transparent 10px) 0 0 / 20px 14px repeat-x,
+      radial-gradient(circle at 10px 0, var(--color-gold-400) 11px, transparent 12px) 0 0 / 20px 14px repeat-x;
+  }
+  .toran-multi {
+    height: 18px;
+    background:
+      radial-gradient(circle at 12px 0, var(--color-saffron-500) 9px, transparent 10px) 0 0 / 72px 18px repeat-x,
+      radial-gradient(circle at 36px 0, var(--color-magenta-500) 9px, transparent 10px) 0 0 / 72px 18px repeat-x,
+      radial-gradient(circle at 60px 0, var(--color-teal-500) 9px, transparent 10px) 0 0 / 72px 18px repeat-x,
+      linear-gradient(var(--color-gold-400), var(--color-gold-400)) 0 0 / 100% 3px no-repeat;
+  }
+  .festive-bg {
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--color-saffron-300) 35%, transparent), transparent 60%),
+      radial-gradient(50rem 30rem at -10% 20%, color-mix(in oklab, var(--color-magenta-100) 70%, transparent), transparent 60%),
+      var(--color-cream-50);
+  }
+  .mandala-dots {
+    background-image: radial-gradient(color-mix(in oklab, var(--color-gold-400) 35%, transparent) 1px, transparent 1.5px);
+    background-size: 18px 18px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.7rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.925rem;
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--color-maroon-700);
+    color: var(--color-cream-50);
+    box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--color-maroon-700) 70%, transparent);
+  }
+  .btn-primary:hover { background: var(--color-maroon-800); }
+  .btn-whatsapp {
+    background: #1fa855;
+    color: white;
+    box-shadow: 0 6px 18px -8px rgb(31 168 85 / 0.7);
+  }
+  .btn-whatsapp:hover { background: #178a45; }
+  .btn-outline {
+    border: 1.5px solid var(--color-maroon-200);
+    color: var(--color-maroon-800);
+    background: white;
+  }
+  .btn-outline:hover { border-color: var(--color-maroon-500); background: var(--color-maroon-50); }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--color-gold-300), var(--color-saffron-400));
+    color: var(--color-maroon-900);
+  }
+  .btn-gold:hover { filter: brightness(1.05); }
+
+  .card {
+    background: white;
+    border: 1px solid color-mix(in oklab, var(--color-gold-300) 45%, transparent);
+    border-radius: 1.25rem;
+  }
+  .field {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--color-cream-200);
+    background: white;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.95rem;
+    color: var(--color-ink);
+  }
+  .field:focus { outline: none; border-color: var(--color-saffron-400); box-shadow: 0 0 0 3px var(--color-saffron-100); }
+  .label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-ink-soft); margin-bottom: 0.35rem; }
+  .prose-festive h2 { font-size: 1.35rem; margin-top: 1.75rem; margin-bottom: 0.5rem; color: var(--color-maroon-800); }
+  .prose-festive p, .prose-festive li { color: var(--color-ink-soft); line-height: 1.75; }
+  .prose-festive ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
+}

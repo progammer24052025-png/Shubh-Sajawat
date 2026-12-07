@@ -1,0 +1,68 @@
+{
+  "rules": {
+    "shubh": {
+      ".read": false,
+      ".write": false,
+
+      "products": {
+        ".read": true,
+        ".write": "root.child('shubh/admins').child(auth.uid).val() === true",
+        ".indexOn": ["collection", "createdAt"]
+      },
+      "collections": {
+        ".read": true,
+        ".write": "root.child('shubh/admins').child(auth.uid).val() === true"
+      },
+      "settings": {
+        ".read": true,
+        ".write": "root.child('shubh/admins').child(auth.uid).val() === true"
+      },
+      "packages": {
+        ".read": true,
+        ".write": "root.child('shubh/admins').child(auth.uid).val() === true"
+      },
+      "gallery": {
+        ".read": true,
+        ".write": "root.child('shubh/admins').child(auth.uid).val() === true"
+      },
+      "media": {
+        ".read": true,
+        ".write": "root.child('shubh/admins').child(auth.uid).val() === true",
+        "$id": {
+          ".validate": "!newData.exists() || (newData.child('data').isString() && newData.child('data').val().length < 1000000)"
+        }
+      },
+
+      "admins": {
+        ".read": "root.child('shubh/admins').child(auth.uid).val() === true",
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "root.child('shubh/admins').child(auth.uid).val() === true"
+        }
+      },
+
+      "enquiries": {
+        ".read": "root.child('shubh/admins').child(auth.uid).val() === true",
+        ".indexOn": ["createdAt"],
+        "$id": {
+          ".write": "(!data.exists() && newData.exists()) || root.child('shubh/admins').child(auth.uid).val() === true",
+          ".validate": "!newData.exists() || (newData.hasChildren(['source', 'createdAt']) && newData.child('createdAt').val() <= now && newData.child('note').val().length <= 500)",
+          "source": { ".validate": "newData.isString() && newData.val().matches(/^(product|list|wholesale|event|general)$/)" },
+          "note": { ".validate": "newData.isString()" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "items": {
+            ".validate": "newData.hasChildren() || !newData.exists()",
+            "$i": {
+              "slug": { ".validate": "newData.isString() && newData.val().length < 120" },
+              "name": { ".validate": "newData.isString() && newData.val().length < 200" },
+              "qty": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() < 100000" },
+              "mode": { ".validate": "newData.isString()" },
+              "$other": { ".validate": false }
+            }
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
