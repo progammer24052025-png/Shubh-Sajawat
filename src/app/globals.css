@@ -22,14 +22,14 @@
   --color-saffron-300: #ffb766;
   --color-saffron-400: #ff9a2e;
   --color-saffron-500: #f57c00;
-  --color-saffron-600: #d96400;
+  --color-saffron-600: #b45309;
 
   --color-gold-50: #fdf8ea;
   --color-gold-100: #f8edc8;
   --color-gold-300: #e8c766;
   --color-gold-400: #dcb03f;
   --color-gold-500: #c8961e;
-  --color-gold-600: #a67a14;
+  --color-gold-600: #8a6410;
 
   --color-magenta-50: #fdeef6;
   --color-magenta-100: #fad5e8;
@@ -148,11 +148,11 @@
   }
   .btn-primary:hover { background: var(--color-maroon-800); }
   .btn-whatsapp {
-    background: #1fa855;
+    background: #15803d;
     color: white;
-    box-shadow: 0 6px 18px -8px rgb(31 168 85 / 0.7);
+    box-shadow: 0 6px 18px -8px rgb(21 128 61 / 0.7);
   }
-  .btn-whatsapp:hover { background: #178a45; }
+  .btn-whatsapp:hover { background: #116932; }
   .btn-outline {
     border: 1.5px solid var(--color-maroon-200);
     color: var(--color-maroon-800);

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ClipboardList, Menu, Phone, X } from "lucide-react";
-import { BRAND, NAV } from "@/lib/config";
+import { NAV } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import { useStore } from "./store-provider";
 
@@ -31,7 +31,7 @@ export function Header() {
       )}
       <div className="border-b border-gold-100 bg-cream-50/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-[72px] sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5" aria-label={`${BRAND.name} home`}>
+          <Link href="/" className="flex items-center gap-2.5">
             <img src="/logo.jpg" alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover ring-2 ring-gold-100" />
             <span className="whitespace-nowrap leading-tight">
               <span className="block font-[family-name:var(--font-script)] text-[1.45rem] font-bold text-maroon-800">Shubh Sajawat</span>

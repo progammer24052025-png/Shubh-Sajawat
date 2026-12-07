@@ -13,7 +13,7 @@ export function ProductCard({ product, collection }: { product: Product; collect
           <ProductVisual src={product.images[0]} alt={product.name} icon={collection?.icon} tone={collection?.tone} label={false} />
         </div>
         <div className="absolute left-2 top-2 flex flex-wrap gap-1">
-          {product.isNew && <span className="rounded-full bg-saffron-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">New</span>}
+          {product.isNew && <span className="rounded-full bg-saffron-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">New</span>}
           {product.inStock === false && <span className="rounded-full bg-ink/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Out of stock</span>}
         </div>
       </Link>

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Clock, IndianRupee, MapPin, PartyPopper, Store, Truck } from "lucide-react";
 import { CollectionIcon, InstagramIcon, TONES, WhatsAppIcon } from "@/components/icons";
@@ -68,7 +69,7 @@ export default async function HomePage() {
               <div className="relative aspect-square">
                 <div className="absolute inset-[8%] rounded-full bg-gradient-to-br from-gold-100 via-white to-magenta-50 shadow-[0_30px_80px_-30px_rgba(114,22,40,0.45)]" />
                 <div className="absolute inset-[8%] rounded-full border-2 border-dashed border-gold-300/70" />
-                <img src="/logo.jpg" alt={`${BRAND.name} logo`} width={150} height={150} className="absolute left-1/2 top-1/2 w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-multiply" />
+                <Image src="/icons/icon-512.png" alt={`${BRAND.name} logo`} width={512} height={512} priority sizes="(min-width: 1024px) 220px, 42vw" className="absolute left-1/2 top-1/2 w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-multiply" />
                 {quick.slice(0, 6).map((c, i) => {
                   const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
                   const t = TONES[c.tone];

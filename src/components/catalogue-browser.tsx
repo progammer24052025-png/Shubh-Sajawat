@@ -10,12 +10,24 @@ import { ProductCard } from "./product-card";
 
 type Mode = "all" | "retail" | "wholesale";
 
-export function CatalogueBrowser({ products, collections }: { products: Product[]; collections: Collection[] }) {
-  const router = useRouter();
+type Props = { products: Product[]; collections: Collection[] };
+
+/** Reads ?q=&c=&for= from the URL. Wrap in <Suspense fallback={<CatalogueBrowserStatic … />}>. */
+export function CatalogueBrowser(props: Props) {
   const params = useSearchParams();
-  const [q, setQ] = useState(params.get("q") ?? "");
-  const [cat, setCat] = useState(params.get("c") ?? "all");
-  const [mode, setMode] = useState<Mode>((params.get("for") as Mode) || "all");
+  return <Browser {...props} initial={{ q: params.get("q") ?? "", c: params.get("c") ?? "all", for: (params.get("for") as Mode) || "all" }} />;
+}
+
+/** Same UI with no filters applied — rendered into the static HTML. */
+export function CatalogueBrowserStatic(props: Props) {
+  return <Browser {...props} initial={{ q: "", c: "all", for: "all" }} />;
+}
+
+function Browser({ products, collections, initial }: Props & { initial: { q: string; c: string; for: Mode } }) {
+  const router = useRouter();
+  const [q, setQ] = useState(initial.q);
+  const [cat, setCat] = useState(initial.c);
+  const [mode, setMode] = useState<Mode>(initial.for);
   const bySlug = useMemo(() => new Map(collections.map((c) => [c.slug, c])), [collections]);
 
   function sync(next: { q?: string; c?: string; for?: Mode }) {
@@ -119,6 +131,7 @@ export function CatalogueBrowser({ products, collections }: { products: Product[
         )}
       </p>
 
+      <h2 className="sr-only">Products</h2>
       {filtered.length ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {filtered.map((p) => (

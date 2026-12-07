@@ -1,3 +1,4 @@
+import Image from "next/image";
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export default function AboutPage() {
       <PageHero eyebrow="About us" title={BRAND.tagline} />
       <Container className="grid gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_1.4fr] lg:items-center">
         <div className="mx-auto w-full max-w-xs rounded-full bg-gradient-to-br from-gold-100 via-white to-magenta-50 p-8 shadow-[0_30px_80px_-30px_rgba(114,22,40,0.45)]">
-          <img src="/logo.jpg" alt={`${BRAND.name} logo`} className="w-full rounded-full mix-blend-multiply" />
+          <Image src="/icons/icon-512.png" alt={`${BRAND.name} logo`} width={512} height={512} priority sizes="(min-width: 1024px) 320px, 70vw" className="w-full rounded-full mix-blend-multiply" />
         </div>
         <div className="prose-festive">
           <p>
