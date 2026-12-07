@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { IconKey, Tone } from "@/lib/types";
 import { CollectionIcon, TONES } from "./icons";
@@ -15,6 +16,7 @@ export function ProductVisual({
   className,
   label = true,
   priority = false,
+  sizes = "(min-width: 1024px) 25vw, 50vw",
 }: {
   src?: string;
   alt: string;
@@ -23,7 +25,13 @@ export function ProductVisual({
   className?: string;
   label?: boolean;
   priority?: boolean;
+  sizes?: string;
 }) {
+  if (src?.startsWith("/media/")) {
+    return (
+      <Image src={src} alt={alt} width={800} height={800} sizes={sizes} priority={priority} className={cn("h-full w-full object-cover", className)} />
+    );
+  }
   if (src) {
     return (
       <img

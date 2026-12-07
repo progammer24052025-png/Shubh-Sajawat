@@ -11,7 +11,7 @@ export function ProductGallery({ images, name, icon, tone }: { images: string[];
   return (
     <div>
       <div className="card aspect-square overflow-hidden">
-        <ProductVisual src={current} alt={name} icon={icon} tone={tone} priority />
+        <ProductVisual src={current} alt={name} icon={icon} tone={tone} priority sizes="(min-width: 1024px) 50vw, 100vw" />
       </div>
       {images.length > 1 && (
         <div className="mt-3 flex gap-2 overflow-x-auto">

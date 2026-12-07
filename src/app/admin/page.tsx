@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Image as ImageIcon, Inbox, Layers, Package, Sparkles } from "lucide-react";
+import { AlertTriangle, Image as ImageIcon, Inbox, Layers, Package, Sparkles } from "lucide-react";
 import { AdminTitle } from "@/components/admin/admin-shell";
 import { DEFAULT_SETTINGS } from "@/lib/config";
-import { clean, patchNode, readNode, refreshSite } from "@/lib/firebase";
+import { clean, patchNode, photoStorageStatus, readNode, refreshSite } from "@/lib/firebase";
 import { SEED_COLLECTIONS, SEED_PACKAGES, SEED_PRODUCTS } from "@/lib/seed";
 
 type Counts = { products: number; collections: number; gallery: number; enquiries: number; enquiriesWeek: number };
@@ -14,6 +14,11 @@ export default function AdminDashboard() {
   const [counts, setCounts] = useState<Counts | null>(null);
   const [seeding, setSeeding] = useState(false);
   const [msg, setMsg] = useState("");
+  const [photosReady, setPhotosReady] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    photoStorageStatus().then(setPhotosReady);
+  }, []);
 
   async function load() {
     const [p, c, g, e] = await Promise.all([
@@ -69,6 +74,15 @@ export default function AdminDashboard() {
   return (
     <>
       <AdminTitle title="Dashboard" subtitle="Manage the catalogue, photos and store details shown on the website." />
+      {photosReady === false && (
+        <div className="mb-6 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+          <p>
+            <strong>Photo uploads aren&apos;t set up yet.</strong> In Firebase open Project settings → Service accounts → Generate new private key, paste the whole
+            file into Vercel as <code>FIREBASE_SERVICE_ACCOUNT</code>, then redeploy. Everything else works meanwhile.
+          </p>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map(({ href, label, value, icon: Icon }) => (
           <Link key={href} href={href} className="card p-5 hover:border-gold-300">

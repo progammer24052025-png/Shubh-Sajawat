@@ -26,10 +26,9 @@
         ".write": "root.child('shubh/admins').child(auth.uid).val() === true"
       },
       "media": {
-        ".write": "root.child('shubh/admins').child(auth.uid).val() === true",
         "$id": {
           ".read": true,
-          ".validate": "!newData.exists() || (newData.child('data').isString() && newData.child('data').val().length < 1000000)"
+          ".write": false
         }
       },
 

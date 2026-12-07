@@ -1,23 +1,24 @@
-import { DB_ROOT, DB_URL } from "@/lib/utils";
+import { readMedia } from "@/lib/server/media";
 
-// Serves photos uploaded from the admin panel (stored as compressed WebP in the
-// Realtime Database). Each id is unique, so responses are cached forever.
+/**
+ * Serves an uploaded photo at /media/{id}.
+ * A photo never changes once stored, so it is cached for a year by browsers and
+ * by Vercel's CDN (s-maxage) — the database is read about once per photo.
+ */
+export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!DB_URL || !/^[A-Za-z0-9_-]{1,40}$/.test(id)) return new Response("Not found", { status: 404 });
+  const photo = await readMedia(id).catch(() => null);
+  if (!photo) return new Response("Not found", { status: 404, headers: { "cache-control": "public, max-age=60, s-maxage=60" } });
 
-  const res = await fetch(`${DB_URL}/${DB_ROOT}/media/${id}/data.json`, { next: { revalidate: 86400 } });
-  if (!res.ok) return new Response("Not found", { status: 404 });
-  const dataUrl = (await res.json()) as string | null;
-  const match = typeof dataUrl === "string" ? dataUrl.match(/^data:(image\/(?:webp|jpeg|png|gif|avif));base64,(.+)$/) : null;
-  if (!match) return new Response("Not found", { status: 404 });
-
-  return new Response(Buffer.from(match[2], "base64"), {
+  return new Response(new Uint8Array(photo.body), {
     headers: {
-      "Content-Type": match[1],
-      "Cache-Control": "public, max-age=31536000, immutable",
-      "X-Content-Type-Options": "nosniff",
+      "content-type": photo.type,
+      "content-length": String(photo.body.length),
+      "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable",
+      "x-content-type-options": "nosniff",
+      "x-robots-tag": "noindex",
     },
   });
 }

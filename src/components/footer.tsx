@@ -89,7 +89,7 @@ export function Footer({ settings, collections }: { settings: StoreSettings; col
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-cream-200/60 sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 pb-24 pt-5 text-xs text-cream-200/60 sm:flex-row sm:px-6 sm:pb-5 sm:pr-28">
           <p>
             © {year} {BRAND.name}, Surat. All rights reserved.
           </p>

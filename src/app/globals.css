@@ -184,4 +184,9 @@
   .prose-festive h2 { font-size: 1.35rem; margin-top: 1.75rem; margin-bottom: 0.5rem; color: var(--color-maroon-800); }
   .prose-festive p, .prose-festive li { color: var(--color-ink-soft); line-height: 1.75; }
   .prose-festive ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
+  .legal-doc p, .legal-doc li { color: var(--color-ink-soft); line-height: 1.8; }
+  .legal-doc strong { color: var(--color-maroon-800); font-weight: 600; }
+  .legal-doc ul { margin-top: 0.25rem; display: grid; gap: 0.6rem; }
+  .legal-doc li { position: relative; padding-left: 1.4rem; }
+  .legal-doc li::before { content: ""; position: absolute; left: 0.15rem; top: 0.72em; width: 0.45rem; height: 0.45rem; transform: rotate(45deg); background: var(--color-gold-400); }
 }

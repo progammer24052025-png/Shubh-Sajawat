@@ -16,7 +16,7 @@ export const firebaseConfigured = Boolean(DB_URL);
 async function read<T>(path: string): Promise<T | null> {
   if (!DB_URL) return null;
   try {
-    const res = await fetch(`${DB_URL}/${DB_ROOT}/${path}.json`, { next: { revalidate: 60 } });
+    const res = await fetch(`${DB_URL}/${DB_ROOT}/${path}.json`, { next: { revalidate: 60, tags: ["catalog"] } });
     if (!res.ok) return null;
     return (await res.json()) as T | null;
   } catch {

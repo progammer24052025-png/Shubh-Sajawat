@@ -4,7 +4,7 @@
 // Auth: email/password staff accounts. Data: Realtime Database under /{DB_ROOT}.
 
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, type Auth, type User } from "firebase/auth";
+import { getAuth, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, type Auth, type User } from "firebase/auth";
 import { get, getDatabase, push, ref, remove, set, update, type Database } from "firebase/database";
 import { DB_ROOT, DB_URL, DB_URL_RAW } from "./utils";
 
@@ -47,6 +47,11 @@ export function onAuth(cb: (user: User | null) => void) {
 
 export async function login(email: string, password: string) {
   return signInWithEmailAndPassword(ensure().auth, email.trim(), password);
+}
+
+/** Sends Firebase's password-reset email (free). */
+export async function resetPassword(email: string) {
+  return sendPasswordResetEmail(ensure().auth, email.trim());
 }
 
 export async function logout() {
@@ -93,32 +98,78 @@ export function clean<T extends object>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
 }
 
-/**
- * Shrinks a photo in the browser (WebP, longest side 1400px) and stores it in the
- * database under /media. Returns the public URL (/media/{id}) to save on a product.
- * Keeps the free Firebase plan sufficient — no Cloud Storage needed.
- */
-export async function uploadImage(file: File, maxSide = 1400): Promise<string> {
-  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Could not process the image.");
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  let quality = 0.82;
-  let data = canvas.toDataURL("image/webp", quality);
-  // Keep each photo under ~450 KB of base64.
-  while (data.length > 600_000 && quality > 0.45) {
-    quality -= 0.1;
-    data = canvas.toDataURL("image/webp", quality);
+/** Shrinks a photo in the browser to WebP (longest side 1600px). */
+async function compressToWebp(file: File, maxSide = 1600): Promise<Blob> {
+  let source: (CanvasImageSource & { width: number; height: number; close?: () => void }) | null = null;
+  try {
+    source = await createImageBitmap(file);
+  } catch {
+    // Some browsers can't decode every format into a bitmap; an <img> can.
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      source = img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   }
-  const id = newId("media");
-  await writeNode(`media/${id}`, { data, createdAt: Date.now() });
-  return `/media/${id}`;
+  const scale = Math.min(1, maxSide / Math.max(source.width, source.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(source.width * scale));
+  canvas.height = Math.max(1, Math.round(source.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("This browser can't prepare photos.");
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  source.close?.();
+  for (let quality = 0.82; ; quality -= 0.1) {
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+    if (!blob) throw new Error("Couldn't compress this photo.");
+    if (blob.size <= 900_000 || quality < 0.5) return blob;
+  }
+}
+
+async function toBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+
+async function authHeader(): Promise<Record<string, string>> {
+  const token = await ensure().auth.currentUser?.getIdToken();
+  if (!token) throw new Error("Please sign in to admin again.");
+  return { authorization: `Bearer ${token}` };
+}
+
+/**
+ * Uploads a photo: compressed to WebP in the browser, then stored by the server
+ * (same as Rudraksh Collection). Returns the permanent address /media/{id},
+ * which every visitor sees and Vercel's CDN caches for a year.
+ */
+export async function uploadImage(file: File): Promise<string> {
+  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
+  const blob = await compressToWebp(file);
+  const res = await fetch("/api/admin/media", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(await authHeader()) },
+    body: JSON.stringify({ data: await toBase64(blob), name: file.name }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { ok?: boolean; url?: string; error?: string };
+  if (!res.ok || !data.ok || !data.url) throw new Error(data.error || "The photo couldn't be uploaded.");
+  return data.url;
+}
+
+/** Whether the server is set up to store photos (FIREBASE_SERVICE_ACCOUNT). */
+export async function photoStorageStatus(): Promise<boolean | null> {
+  try {
+    const res = await fetch("/api/admin/media", { headers: await authHeader(), cache: "no-store" });
+    const data = (await res.json()) as { ready?: boolean };
+    return res.ok ? Boolean(data.ready) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Asks the server to refresh cached pages so changes appear immediately. */

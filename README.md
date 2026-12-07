@@ -41,9 +41,14 @@ The site works with **no environment variables** — it uses the starter catalog
    For `NEXT_PUBLIC_FIREBASE_DATABASE_URL` use the address shown at the top of **Realtime Database → Data**
    (ends in `firebasedatabase.app` or `firebaseio.com`) — not the console page link.
 7. **Authentication → Settings → Authorized domains** → add your Vercel/custom domain.
-8. Open `/admin`, sign in, and press **Load starter catalogue** on the Dashboard. Then edit products, add photos and prices.
+8. **Photo uploads:** Project settings → **Service accounts** → **Generate new private key**. Open the downloaded JSON file,
+   copy **all** of it and paste it into Vercel as `FIREBASE_SERVICE_ACCOUNT` (keep it secret — never commit it), redeploy.
+9. Open `/admin`, sign in, and press **Load starter catalogue** on the Dashboard. Then edit products, add photos and prices.
 
-Photos uploaded in the admin are compressed in the browser and stored in the database (served at `/media/<id>`), so no paid Cloud Storage is needed.
+Photos uploaded in the admin are compressed to WebP in the browser, checked and stored by the server under `shubh/media/<id>`
+(same design as Rudraksh Collection), and served at `/media/<id>` with a one-year browser + Vercel CDN cache — so each photo is read
+from Firebase about once, and no paid Cloud Storage is needed. Every admin save clears the `catalog` cache tag, so changes reach all
+visitors immediately (with a 60-second automatic refresh as a fallback).
 
 ## Where things live
 
