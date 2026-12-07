@@ -67,13 +67,13 @@ Customers browse, build an enquiry list and order on **WhatsApp**, with no payme
 ```mermaid
 flowchart LR
   V[Visitor] -->|pages| CDN[Vercel CDN + ISR]
-  CDN -->|catalogue, cached 60 s, tag "catalog"| RTDB[(Firebase Realtime DB)]
+  CDN -->|catalogue cached 60 s - tag catalog| RTDB[(Firebase Realtime DB)]
   V -->|Enquire| WA[WhatsApp chat with the shop]
   A[Staff /admin] -->|Firebase Auth| RTDB
-  A -->|photo upload| API[/api/admin/media/]
+  A -->|photo upload| API[api/admin/media]
   API -->|service account| RTDB
-  A -->|after every save| RV[/api/revalidate/] -->|clears cache| CDN
-  V -->|/media/id, cached 1 year| CDN
+  A -->|after every save| RV[api/revalidate] -->|clears cache| CDN
+  V -->|photos cached 1 year| CDN
 ```
 
 - **Catalogue:** server components read the Realtime Database over REST, cached for 60 s with the `catalog` tag. Admin saves clear the tag, so changes are live immediately. If Firebase isn't configured, the built-in starter catalogue in `src/lib/seed.ts` is used.
