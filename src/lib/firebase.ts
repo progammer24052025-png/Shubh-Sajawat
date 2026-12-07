@@ -6,7 +6,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, type Auth, type User } from "firebase/auth";
 import { get, getDatabase, push, ref, remove, set, update, type Database } from "firebase/database";
-import { DB_ROOT, DB_URL } from "./utils";
+import { DB_ROOT, DB_URL, DB_URL_RAW } from "./utils";
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -17,6 +17,9 @@ const config = {
 };
 
 export const firebaseReady = Boolean(config.apiKey && config.databaseURL && config.projectId);
+
+/** Set when a database URL was given but is not a valid Realtime Database address. */
+export const databaseUrlProblem = DB_URL_RAW && !DB_URL ? DB_URL_RAW : null;
 
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
@@ -50,13 +53,18 @@ export async function logout() {
   return signOut(ensure().auth);
 }
 
-export async function isAdmin(uid: string) {
-  try {
-    const snap = await get(ref(ensure().db, path(`admins/${uid}`)));
-    return snap.val() === true;
-  } catch {
-    return false;
-  }
+export type AdminCheck = "admin" | "not-admin" | "unreachable";
+
+/**
+ * Checks /admins/{uid}. Never hangs: if the database does not answer within
+ * 12 seconds (wrong database URL, blocked network) it reports "unreachable".
+ */
+export async function checkAdmin(uid: string): Promise<AdminCheck> {
+  const timeout = new Promise<AdminCheck>((resolve) => setTimeout(() => resolve("unreachable"), 12_000));
+  const lookup = get(ref(ensure().db, path(`admins/${uid}`)))
+    .then((snap): AdminCheck => (snap.val() === true ? "admin" : "not-admin"))
+    .catch((): AdminCheck => "not-admin");
+  return Promise.race([lookup, timeout]);
 }
 
 export async function readNode<T>(p: string): Promise<T | null> {

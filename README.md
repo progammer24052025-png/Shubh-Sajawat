@@ -33,11 +33,13 @@ The site works with **no environment variables** — it uses the starter catalog
 1. Create a project at <https://console.firebase.google.com> (free Spark plan is enough).
 2. **Build → Realtime Database → Create database** (region: asia-southeast1 recommended).
 3. **Rules tab** → paste the contents of `firebase-rules.json` → Publish.
-   The rules assume the data root `shubh` (the default `NEXT_PUBLIC_FIREBASE_DB_ROOT`).
+   All site data lives under the `shubh` node, which the rules expect.
 4. **Build → Authentication → Sign-in method** → enable **Email/Password**.
    Then **Users → Add user** for the shop owner. Copy the user's **UID**.
 5. In the Realtime Database **Data** tab, add: `shubh → admins → <UID> : true`.
 6. **Project settings → Your apps → Web app** → copy the config into the `NEXT_PUBLIC_FIREBASE_*` variables in Vercel, redeploy.
+   For `NEXT_PUBLIC_FIREBASE_DATABASE_URL` use the address shown at the top of **Realtime Database → Data**
+   (ends in `firebasedatabase.app` or `firebaseio.com`) — not the console page link.
 7. **Authentication → Settings → Authorized domains** → add your Vercel/custom domain.
 8. Open `/admin`, sign in, and press **Load starter catalogue** on the Dashboard. Then edit products, add photos and prices.
 

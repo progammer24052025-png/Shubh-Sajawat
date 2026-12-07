@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { User } from "firebase/auth";
 import { ExternalLink, Image as ImageIcon, Inbox, LayoutDashboard, Layers, LogOut, Package, Settings } from "lucide-react";
-import { firebaseReady, isAdmin, login, logout, onAuth } from "@/lib/firebase";
+import { checkAdmin, databaseUrlProblem, firebaseReady, login, logout, onAuth, type AdminCheck } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -24,21 +24,38 @@ export const useAdmin = () => useContext(AdminContext)!;
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [user, setUser] = useState<User | null | undefined>(undefined);
-  const [allowed, setAllowed] = useState<boolean | null>(null);
+  const [allowed, setAllowed] = useState<AdminCheck | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(
     () =>
       onAuth(async (u) => {
         setUser(u);
-        setAllowed(u ? await isAdmin(u.uid) : null);
+        setAllowed(null);
+        setAllowed(u ? await checkAdmin(u.uid) : null);
       }),
-    [],
+    [attempt],
   );
 
-  if (!firebaseReady) return <SetupNotice />;
-  if (user === undefined || (user && allowed === null)) return <Centered>Loading…</Centered>;
+  if (!firebaseReady) return databaseUrlProblem ? <DatabaseUrlNotice value={databaseUrlProblem} /> : <SetupNotice />;
+  if (user === undefined || (user && allowed === null)) return <Centered>Checking your access…</Centered>;
   if (!user) return <LoginForm />;
-  if (!allowed)
+  if (allowed === "unreachable")
+    return (
+      <Centered>
+        <h1 className="text-2xl font-semibold text-maroon-900">Can&apos;t reach the database</h1>
+        <p className="mt-2 max-w-md text-sm text-ink-soft">
+          You signed in, but the Realtime Database didn&apos;t answer. Check that <code>NEXT_PUBLIC_FIREBASE_DATABASE_URL</code> in Vercel is the
+          address shown at the top of Firebase → Realtime Database → Data (it ends in <code>firebasedatabase.app</code> or <code>firebaseio.com</code>),
+          then redeploy. It can also be a slow or blocked network.
+        </p>
+        <div className="mt-5 flex gap-2">
+          <button className="btn btn-primary" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+          <button className="btn btn-outline" onClick={() => logout()}>Sign out</button>
+        </div>
+      </Centered>
+    );
+  if (allowed !== "admin")
     return (
       <Centered>
         <h1 className="text-2xl font-semibold text-maroon-900">No admin access</h1>
@@ -139,6 +156,27 @@ function LoginForm() {
         </button>
         <Link href="/" className="mt-4 block text-center text-xs text-ink-soft hover:text-maroon-700">← Back to website</Link>
       </form>
+    </Centered>
+  );
+}
+
+function DatabaseUrlNotice({ value }: { value: string }) {
+  return (
+    <Centered>
+      <div className="card max-w-lg p-7 text-left">
+        <h1 className="text-2xl font-semibold text-maroon-900">Database address is wrong</h1>
+        <p className="mt-2 text-sm">
+          <code>NEXT_PUBLIC_FIREBASE_DATABASE_URL</code> is set to:
+        </p>
+        <code className="mt-2 block break-all rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-500">{value}</code>
+        <p className="mt-3 text-sm">
+          That is not a Realtime Database address. In Firebase open <strong>Build → Realtime Database → Data</strong> and copy the link shown at the
+          top of the data tree. It looks like:
+        </p>
+        <code className="mt-2 block break-all rounded-lg bg-teal-50 px-3 py-2 text-xs text-teal-600">https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app</code>
+        <p className="mt-3 text-sm">Paste it into Vercel → Settings → Environment Variables, then redeploy.</p>
+        <Link href="/" className="btn btn-outline mt-6">Back to website</Link>
+      </div>
     </Centered>
   );
 }

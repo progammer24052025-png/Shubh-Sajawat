@@ -36,17 +36,28 @@ export function sellsWholesale(a: Availability) {
   return a === "wholesale" || a === "both";
 }
 
+/**
+ * Accepts only a real Realtime Database address
+ * (https://<name>.firebaseio.com or https://<name>.<region>.firebasedatabase.app).
+ * Anything else — e.g. a Firebase console page link pasted by mistake — is rejected.
+ */
 export function cleanDatabaseUrl(raw?: string | null): string | null {
   if (!raw) return null;
   let url = raw.trim().replace(/^["']|["']$/g, "");
   if (!url) return null;
   if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
   try {
-    return new URL(url).origin;
+    const { protocol, hostname, origin } = new URL(url);
+    if (protocol !== "https:") return null;
+    return /\.(firebaseio\.com|firebasedatabase\.app)$/i.test(hostname) ? origin : null;
   } catch {
     return null;
   }
 }
 
-export const DB_URL = cleanDatabaseUrl(process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL);
-export const DB_ROOT = (process.env.NEXT_PUBLIC_FIREBASE_DB_ROOT || "shubh").replace(/[^a-zA-Z0-9_-]/g, "");
+/** The raw value, kept so the admin panel can explain what is wrong with it. */
+export const DB_URL_RAW = (process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL || "").trim();
+export const DB_URL = cleanDatabaseUrl(DB_URL_RAW);
+
+/** Data root. Fixed to match the paths in firebase-rules.json. */
+export const DB_ROOT = "shubh";
