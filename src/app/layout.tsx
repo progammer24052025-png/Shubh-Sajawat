@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { StoreProvider } from "@/components/store-provider";
 import { WhatsAppFab } from "@/components/whatsapp-fab";
 import { getCatalog } from "@/lib/catalog";
-import { BRAND, OPENING, SITE_URL } from "@/lib/config";
+import { BRAND, DEVELOPER, OPENING, SITE_URL } from "@/lib/config";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
 const playfair = Playfair_Display({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-playfair", display: "swap" });
@@ -36,6 +36,8 @@ export const metadata: Metadata = {
     "wedding decoration items Surat",
   ],
   applicationName: BRAND.name,
+  authors: [{ name: DEVELOPER.name, url: DEVELOPER.url }],
+  creator: DEVELOPER.name,
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -97,6 +99,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en-IN" className={`${poppins.variable} ${playfair.variable} ${script.variable}`}>
       <body className="min-h-dvh">
         <JsonLd data={localBusiness} />
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "@id": `${SITE_URL}/#website`,
+            name: BRAND.name,
+            url: SITE_URL,
+            publisher: { "@id": `${SITE_URL}/#store` },
+            creator: { "@type": "Person", name: DEVELOPER.name, url: DEVELOPER.url },
+          }}
+        />
         <StoreProvider settings={settings}>
           <ChromeGate>
             <Header />

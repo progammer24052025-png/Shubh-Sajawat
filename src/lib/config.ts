@@ -28,6 +28,9 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   deliveryNote: "Delivery across Surat on request. Ask us on WhatsApp for outstation and bulk orders.",
 };
 
+/** Who built the website (footer credit, metadata, structured data). */
+export const DEVELOPER = { name: "Rudraksh Patel", url: "https://rudraksh-portfolio-cinematic.vercel.app" };
+
 export const OPENING = { opens: "10:00", closes: "21:30" };
 
 export const MAP_QUERY = "Shubh Sajawat, 148 Santoshi Nagar, Nilgiri, Surat, Gujarat 395012";

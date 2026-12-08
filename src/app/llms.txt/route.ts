@@ -1,5 +1,5 @@
 import { getCatalog } from "@/lib/catalog";
-import { BRAND, SITE_URL } from "@/lib/config";
+import { BRAND, DEVELOPER, SITE_URL } from "@/lib/config";
 
 export const revalidate = 3600;
 
@@ -27,6 +27,9 @@ export async function GET() {
     `- [Wholesale](${SITE_URL}/wholesale)`,
     `- [Visit the store](${SITE_URL}/visit)`,
     `- [FAQ](${SITE_URL}/faq)`,
+    "",
+    "## Website",
+    `- Designed and developed by [${DEVELOPER.name}](${DEVELOPER.url})`,
   ].join("\n");
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

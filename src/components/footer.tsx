@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { Clock, MapPin, Phone } from "lucide-react";
-import { BRAND, NAV } from "@/lib/config";
+import { BRAND, DEVELOPER, NAV } from "@/lib/config";
 import type { Collection, StoreSettings } from "@/lib/types";
 import { waLink } from "@/lib/whatsapp";
 import { InstagramIcon, WhatsAppIcon } from "./icons";
@@ -92,6 +92,12 @@ export function Footer({ settings, collections }: { settings: StoreSettings; col
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 pb-24 pt-5 text-xs text-cream-200/60 sm:flex-row sm:px-6 sm:pb-5 sm:pr-28">
           <p>
             © {year} {BRAND.name}, Surat. All rights reserved.
+          </p>
+          <p>
+            Designed &amp; developed by{" "}
+            <a href={DEVELOPER.url} target="_blank" rel="noopener author" className="font-semibold text-gold-200 hover:text-white">
+              {DEVELOPER.name}
+            </a>
           </p>
           <p className="flex gap-4">
             <Link href="/privacy" className="hover:text-white">Privacy</Link>
