@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Trash2 } from "lucide-react";
 import { AdminTitle } from "@/components/admin/admin-shell";
 import { useNode } from "@/components/admin/use-node";
+import { flashElement, useDeepLink } from "@/components/search-palette";
 import { deleteNode } from "@/lib/firebase";
 import type { EnquiryRecord } from "@/lib/types";
 
@@ -32,6 +33,8 @@ export default function AdminEnquiries() {
     list.forEach((e) => (e.items ?? []).forEach((i) => counts.set(i.name, (counts.get(i.name) ?? 0) + 1)));
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   }, [list]);
+
+  useDeepLink("focus", (id) => flashElement(`e-${id}`), !loading);
 
   async function remove(id: string) {
     if (!confirm("Delete this enquiry record?")) return;
@@ -64,7 +67,7 @@ export default function AdminEnquiries() {
       ) : (
         <div className="space-y-3">
           {list.map((e) => (
-            <div key={e.id} className="card p-4">
+            <div key={e.id} id={`e-${e.id}`} className="card p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-saffron-600">{SOURCE_LABEL[e.source] ?? e.source}</p>

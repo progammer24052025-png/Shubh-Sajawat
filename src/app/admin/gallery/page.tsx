@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { AdminTitle } from "@/components/admin/admin-shell";
 import { ImageField } from "@/components/admin/image-field";
+import { flashElement, useDeepLink } from "@/components/search-palette";
 import { useNode } from "@/components/admin/use-node";
 import { deleteNode, newId, refreshSite, writeNode } from "@/lib/firebase";
 import type { GalleryItem } from "@/lib/types";
@@ -16,6 +17,8 @@ export default function AdminGallery() {
   const [caption, setCaption] = useState("");
   const [occasion, setOccasion] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useDeepLink("focus", (id) => flashElement(id === "gallery-form" ? id : `g-${id}`), !loading);
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -46,7 +49,7 @@ export default function AdminGallery() {
   return (
     <>
       <AdminTitle title="Gallery" subtitle="Photos of setups and displays shown on the Gallery page." />
-      <form onSubmit={add} className="card mb-6 space-y-4 p-5">
+      <form id="gallery-form" onSubmit={add} className="card mb-6 space-y-4 p-5">
         <ImageField label="Add photos" value={images} onChange={setImages} max={10} />
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
@@ -65,7 +68,7 @@ export default function AdminGallery() {
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {list.map((g) => (
-            <div key={g.id} className="card overflow-hidden">
+            <div key={g.id} id={`g-${g.id}`} className="card overflow-hidden">
               <img src={g.image} alt="" className="aspect-square w-full object-cover" />
               <div className="flex items-start justify-between gap-2 p-2.5">
                 <p className="text-xs text-ink-soft">{g.occasion && <strong className="block text-ink">{g.occasion}</strong>}{g.caption}</p>

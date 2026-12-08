@@ -8,6 +8,7 @@ import type { User } from "firebase/auth";
 import { ExternalLink, Eye, EyeOff, Image as ImageIcon, Inbox, LayoutDashboard, Layers, Lock, LogOut, Mail, Package, Settings, ShieldCheck } from "lucide-react";
 import { checkAdmin, databaseUrlProblem, firebaseReady, login, logout, onAuth, resetPassword, type AdminCheck } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
+import { AdminSearch } from "./admin-search";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -81,10 +82,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 <span className="block text-[10px] uppercase tracking-[0.2em] text-cream-200/70">Admin</span>
               </span>
             </Link>
-            <button onClick={() => logout()} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-cream-200/80 hover:bg-white/10 lg:hidden">
-              <LogOut className="h-3.5 w-3.5" /> Sign out
-            </button>
+            <div className="flex items-center gap-1 lg:hidden">
+              <AdminSearch variant="icon" />
+              <button onClick={() => logout()} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-cream-200/80 hover:bg-white/10">
+                <LogOut className="h-3.5 w-3.5" /> Sign out
+              </button>
+            </div>
           </div>
+          <AdminSearch variant="sidebar" />
           <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3 lg:pb-0">
             {NAV.map(({ href, label, icon: Icon }) => {
               const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { ClipboardList, Menu, Phone, X } from "lucide-react";
 import { NAV } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import { SiteSearch } from "./site-search";
 import { useStore } from "./store-provider";
 
 export function Header() {
@@ -58,6 +59,7 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-1.5">
+            <SiteSearch />
             <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="hidden items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-maroon-700 hover:bg-maroon-50 md:flex xl:hidden 2xl:flex">
               <Phone className="h-4 w-4" /> {settings.phone}
             </a>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AlertTriangle, Image as ImageIcon, Inbox, Layers, Package, Sparkles } from "lucide-react";
 import { AdminTitle } from "@/components/admin/admin-shell";
+import { flashElement, useDeepLink } from "@/components/search-palette";
 import { DEFAULT_SETTINGS } from "@/lib/config";
 import { clean, patchNode, photoStorageStatus, readNode, refreshSite } from "@/lib/firebase";
 import { SEED_COLLECTIONS, SEED_PACKAGES, SEED_PRODUCTS } from "@/lib/seed";
@@ -15,6 +16,7 @@ export default function AdminDashboard() {
   const [seeding, setSeeding] = useState(false);
   const [msg, setMsg] = useState("");
   const [photosReady, setPhotosReady] = useState<boolean | null>(null);
+  useDeepLink("focus", (id) => flashElement(id));
 
   useEffect(() => {
     photoStorageStatus().then(setPhotosReady);
@@ -99,7 +101,7 @@ export default function AdminDashboard() {
             <h2 className="flex items-center gap-2 text-xl font-semibold text-maroon-900"><Sparkles className="h-5 w-5 text-saffron-500" /> Start with the starter catalogue</h2>
             <p className="mt-1 text-sm text-ink-soft">The website currently shows built-in sample items. Load them into Firebase so you can edit them, add photos and set prices.</p>
           </div>
-          <button onClick={seed} disabled={seeding} className="btn btn-primary shrink-0 disabled:opacity-60">
+          <button id="seed-catalogue" onClick={seed} disabled={seeding} className="btn btn-primary shrink-0 disabled:opacity-60">
             {seeding ? "Loading…" : "Load starter catalogue"}
           </button>
         </div>

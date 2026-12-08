@@ -6,6 +6,8 @@ import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { AdminTitle } from "@/components/admin/admin-shell";
 import { ImageField } from "@/components/admin/image-field";
 import { useNode } from "@/components/admin/use-node";
+import { flashElement, useDeepLink } from "@/components/search-palette";
+import { searchItems } from "@/lib/search";
 import { clean, deleteNode, readNode, refreshSite, writeNode } from "@/lib/firebase";
 import type { Availability, Collection, Product } from "@/lib/types";
 import { AVAILABILITY_LABEL, cn, formatPrice, slugify } from "@/lib/utils";
@@ -22,11 +24,27 @@ export default function AdminProducts() {
   const cols = useMemo(() => Object.values(collections.data ?? {}).sort((a, b) => a.order - b.order), [collections.data]);
   const colName = useMemo(() => new Map(cols.map((c) => [c.slug, c.name])), [cols]);
   const list = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    return Object.values(products.data ?? {})
-      .filter((p) => (cat === "all" || p.collection === cat) && (!term || p.name.toLowerCase().includes(term)))
-      .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
-  }, [products.data, q, cat]);
+    const all = Object.values(products.data ?? {}).filter((p) => cat === "all" || p.collection === cat);
+    if (!q.trim()) return all.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+    // Same forgiving search as the admin search box: name, tags, description, collection.
+    const byId = new Map(all.map((p) => [p.id, p]));
+    const hits = searchItems(
+      all.map((p) => ({ id: p.id, group: "p", title: p.name, keywords: [p.slug, p.description, colName.get(p.collection) ?? "", ...(p.tags ?? [])].join(" ") })),
+      q,
+      1000,
+    );
+    return hits.map((h) => byId.get(h.id)!).filter(Boolean);
+  }, [products.data, q, cat, colName]);
+
+  useDeepLink(
+    "edit",
+    (id) => {
+      const p = products.data?.[id] ?? Object.values(products.data ?? {}).find((x) => x.id === id);
+      if (p) setEditing({ ...EMPTY, ...p, images: p.images ?? [], tags: p.tags ?? [] });
+    },
+    Boolean(products.data),
+  );
+  useDeepLink("new", () => setEditing({ ...EMPTY, collection: cols[0]?.slug ?? "" }), !collections.loading);
 
   async function remove(p: Product) {
     if (!confirm(`Delete “${p.name}”? This cannot be undone.`)) return;
@@ -46,7 +64,7 @@ export default function AdminProducts() {
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" className="field pl-9" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, tag, description…" className="field pl-9" />
         </div>
         <select value={cat} onChange={(e) => setCat(e.target.value)} className="field sm:w-60">
           <option value="all">All collections</option>

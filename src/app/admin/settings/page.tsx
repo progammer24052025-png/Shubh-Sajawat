@@ -4,38 +4,12 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { AdminTitle } from "@/components/admin/admin-shell";
 import { ImageField } from "@/components/admin/image-field";
+import { flashElement, useDeepLink } from "@/components/search-palette";
 import { DEFAULT_SETTINGS } from "@/lib/config";
 import { clean, readNode, refreshSite, writeNode } from "@/lib/firebase";
 import { SEED_PACKAGES } from "@/lib/seed";
+import { SETTINGS_SECTIONS as SECTIONS } from "@/lib/admin-settings-fields";
 import type { EventPackage, StoreSettings } from "@/lib/types";
-
-type TextKey = Exclude<keyof StoreSettings, "heroImage">;
-
-const SECTIONS: { title: string; fields: { key: TextKey; label: string; long?: boolean; hint?: string }[] }[] = [
-  {
-    title: "Home page banner",
-    fields: [
-      { key: "announcement", label: "Announcement bar (top of every page)", hint: "Change it for each festival, e.g. “Diwali stock is in!”" },
-      { key: "heroEyebrow", label: "Small heading above the title" },
-      { key: "heroTitle", label: "Main title", hint: "The last word is shown in the script font." },
-      { key: "heroSubtitle", label: "Subtitle", long: true },
-    ],
-  },
-  {
-    title: "Store details",
-    fields: [
-      { key: "phone", label: "Phone (shown on site)" },
-      { key: "whatsapp", label: "WhatsApp number (digits with country code)", hint: "e.g. 919054095859" },
-      { key: "addressLine1", label: "Address line 1" },
-      { key: "addressLine2", label: "Address line 2" },
-      { key: "city", label: "City, State" },
-      { key: "pincode", label: "PIN code" },
-      { key: "hours", label: "Opening hours" },
-      { key: "instagram", label: "Instagram link" },
-      { key: "deliveryNote", label: "Delivery note (shown on product pages)", long: true },
-    ],
-  },
-];
 
 export default function AdminSettings() {
   const [s, setS] = useState<StoreSettings>(DEFAULT_SETTINGS);
@@ -43,6 +17,8 @@ export default function AdminSettings() {
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+
+  useDeepLink("focus", (id) => flashElement(id), loaded);
 
   useEffect(() => {
     (async () => {
@@ -104,7 +80,7 @@ export default function AdminSettings() {
                 </div>
               ))}
               {section.title === "Home page banner" && (
-                <div className="sm:col-span-2">
+                <div id="hero-image" className="sm:col-span-2">
                   <ImageField label="Banner photo (optional — replaces the logo artwork)" value={s.heroImage ? [s.heroImage] : []} onChange={(v) => setS({ ...s, heroImage: v[0] })} max={1} />
                 </div>
               )}
@@ -112,7 +88,7 @@ export default function AdminSettings() {
           </section>
         ))}
 
-        <section className="card p-5 sm:p-6">
+        <section id="packages" className="card p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold text-maroon-900">Event décor packages</h2>
             <button type="button" onClick={() => setPackages([...packages, { id: "", name: "New package", tier: "Classic", includes: [] }])} className="btn btn-outline py-2 text-sm">
@@ -121,7 +97,7 @@ export default function AdminSettings() {
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
             {packages.map((p, i) => (
-              <div key={i} className="rounded-xl border border-cream-200 bg-cream-50 p-4">
+              <div key={i} id={`package-${i}`} className="rounded-xl border border-cream-200 bg-cream-50 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <select value={p.tier} onChange={(e) => updatePkg(i, { tier: e.target.value as EventPackage["tier"] })} className="field w-auto py-1.5 text-sm">
                     <option>Essential</option>

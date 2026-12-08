@@ -190,3 +190,10 @@
   .legal-doc li { position: relative; padding-left: 1.4rem; }
   .legal-doc li::before { content: ""; position: absolute; left: 0.15rem; top: 0.72em; width: 0.45rem; height: 0.45rem; transform: rotate(45deg); background: var(--color-gold-400); }
 }
+
+/* Highlight for items opened from search */
+@keyframes search-flash {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(232 199 102 / 0); }
+  20%, 70% { box-shadow: 0 0 0 4px rgb(232 199 102 / 0.9), 0 0 0 9px rgb(114 22 40 / 0.18); }
+}
+.search-flash { animation: search-flash 2.2s ease-in-out; border-radius: 1rem; }

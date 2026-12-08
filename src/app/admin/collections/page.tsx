@@ -5,6 +5,7 @@ import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { AdminTitle } from "@/components/admin/admin-shell";
 import { ImageField } from "@/components/admin/image-field";
 import { useNode } from "@/components/admin/use-node";
+import { useDeepLink } from "@/components/search-palette";
 import { CollectionIcon, TONES } from "@/components/icons";
 import { GROUPS } from "@/lib/config";
 import { clean, deleteNode, readNode, refreshSite, writeNode } from "@/lib/firebase";
@@ -18,6 +19,8 @@ export default function AdminCollections() {
   const { data, loading, reload } = useNode<Record<string, Collection>>("collections");
   const [editing, setEditing] = useState<Collection | null>(null);
   const list = useMemo(() => Object.values(data ?? {}).sort((a, b) => a.order - b.order), [data]);
+  useDeepLink("edit", (slug) => { const c = data?.[slug] ?? list.find((x) => x.slug === slug); if (c) setEditing(c); }, Boolean(data));
+  useDeepLink("new", () => setEditing({ slug: "", name: "", group: "festivals", tagline: "", description: "", icon: "sparkles", tone: "saffron", order: list.length + 1 }), !loading);
 
   async function remove(c: Collection) {
     const products = await readNode<Record<string, Product>>("products");
